@@ -1,0 +1,289 @@
+{
+    "img_shape": [
+        2400,
+        1080,
+        3
+    ],
+    "texts": [
+        {
+            "id": 0,
+            "content": "Patr Based",
+            "column_min": 23,
+            "row_min": 9,
+            "column_max": 243,
+            "row_max": 53,
+            "width": 220,
+            "height": 44
+        },
+        {
+            "id": 1,
+            "content": "4k DV HDR 10+ Movies",
+            "column_min": 270,
+            "row_min": 7,
+            "column_max": 712,
+            "row_max": 56,
+            "width": 442,
+            "height": 49
+        },
+        {
+            "id": 2,
+            "content": "303",
+            "column_min": 183,
+            "row_min": 133,
+            "column_max": 227,
+            "row_max": 149,
+            "width": 44,
+            "height": 16
+        },
+        {
+            "id": 4,
+            "content": "SUN NXT",
+            "column_min": 188,
+            "row_min": 186,
+            "column_max": 404,
+            "row_max": 236,
+            "width": 216,
+            "height": 50
+        },
+        {
+            "id": 5,
+            "content": "SUN NXT SHORTS",
+            "column_min": 578,
+            "row_min": 186,
+            "column_max": 994,
+            "row_max": 240,
+            "width": 416,
+            "height": 54
+        },
+        {
+            "id": 6,
+            "content": "GRE",
+            "column_min": 337,
+            "row_min": 240,
+            "column_max": 618,
+            "row_max": 363,
+            "width": 281,
+            "height": 123
+        },
+        {
+            "id": 7,
+            "content": "Early Ac",
+            "column_min": 949,
+            "row_min": 421,
+            "column_max": 1080,
+            "row_max": 459,
+            "width": 131,
+            "height": 38
+        },
+        {
+            "id": 8,
+            "content": "Plan Based",
+            "column_min": 22,
+            "row_min": 494,
+            "column_max": 244,
+            "row_max": 542,
+            "width": 222,
+            "height": 48
+        },
+        {
+            "id": 9,
+            "content": "Atmos Movies",
+            "column_min": 273,
+            "row_min": 497,
+            "column_max": 551,
+            "row_max": 541,
+            "width": 278,
+            "height": 44
+        },
+        {
+            "id": 15,
+            "content": "Daby",
+            "column_min": 855,
+            "row_min": 791,
+            "column_max": 889,
+            "row_max": 811,
+            "width": 34,
+            "height": 20
+        },
+        {
+            "id": 18,
+            "content": "Plan Based",
+            "column_min": 23,
+            "row_min": 983,
+            "column_max": 243,
+            "row_max": 1027,
+            "width": 220,
+            "height": 44
+        },
+        {
+            "id": 19,
+            "content": "HD MOVIES",
+            "column_min": 271,
+            "row_min": 983,
+            "column_max": 501,
+            "row_max": 1027,
+            "width": 230,
+            "height": 44
+        },
+        {
+            "id": 22,
+            "content": "Plan Based",
+            "column_min": 22,
+            "row_min": 1467,
+            "column_max": 244,
+            "row_max": 1517,
+            "width": 222,
+            "height": 50
+        },
+        {
+            "id": 23,
+            "content": "SD Movies",
+            "column_min": 268,
+            "row_min": 1467,
+            "column_max": 480,
+            "row_max": 1516,
+            "width": 212,
+            "height": 49
+        },
+        {
+            "id": 24,
+            "content": "Free",
+            "column_min": 438,
+            "row_min": 1578,
+            "column_max": 488,
+            "row_max": 1602,
+            "width": 50,
+            "height": 24
+        },
+        {
+            "id": 28,
+            "content": "KUDIYIRANTHA KOIL",
+            "column_min": 230,
+            "row_min": 1676,
+            "column_max": 434,
+            "row_max": 1700,
+            "width": 204,
+            "height": 24
+        },
+        {
+            "id": 29,
+            "content": "November Movie Anniversary 2025",
+            "column_min": 22,
+            "row_min": 1952,
+            "column_max": 694,
+            "row_max": 2009,
+            "width": 672,
+            "height": 57
+        },
+        {
+            "id": 32,
+            "content": "Movies",
+            "column_min": 237,
+            "row_min": 2037,
+            "column_max": 361,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 33,
+            "content": "Live TV",
+            "column_min": 417,
+            "row_min": 2037,
+            "column_max": 541,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 34,
+            "content": "Free",
+            "column_min": 601,
+            "row_min": 2039,
+            "column_max": 679,
+            "row_max": 2077,
+            "width": 78,
+            "height": 38
+        },
+        {
+            "id": 35,
+            "content": "More",
+            "column_min": 747,
+            "row_min": 2035,
+            "column_max": 851,
+            "row_max": 2079,
+            "width": 104,
+            "height": 44
+        },
+        {
+            "id": 37,
+            "content": "SUN",
+            "column_min": 516,
+            "row_min": 2176,
+            "column_max": 566,
+            "row_max": 2200,
+            "width": 50,
+            "height": 24
+        },
+        {
+            "id": 38,
+            "content": "NT",
+            "column_min": 499,
+            "row_min": 2195,
+            "column_max": 581,
+            "row_max": 2235,
+            "width": 82,
+            "height": 40
+        },
+        {
+            "id": 39,
+            "content": "Search",
+            "column_min": 66,
+            "row_min": 2272,
+            "column_max": 154,
+            "row_max": 2302,
+            "width": 88,
+            "height": 30
+        },
+        {
+            "id": 40,
+            "content": "Downloads",
+            "column_min": 256,
+            "row_min": 2272,
+            "column_max": 394,
+            "row_max": 2302,
+            "width": 138,
+            "height": 30
+        },
+        {
+            "id": 41,
+            "content": "Home",
+            "column_min": 501,
+            "row_min": 2273,
+            "column_max": 578,
+            "row_max": 2303,
+            "width": 77,
+            "height": 30
+        },
+        {
+            "id": 42,
+            "content": "Languages",
+            "column_min": 688,
+            "row_min": 2274,
+            "column_max": 824,
+            "row_max": 2306,
+            "width": 136,
+            "height": 32
+        },
+        {
+            "id": 43,
+            "content": "Profile",
+            "column_min": 934,
+            "row_min": 2272,
+            "column_max": 1016,
+            "row_max": 2302,
+            "width": 82,
+            "height": 30
+        }
+    ]
+}

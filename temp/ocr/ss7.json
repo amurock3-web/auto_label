@@ -1,0 +1,359 @@
+{
+    "img_shape": [
+        2400,
+        1080,
+        3
+    ],
+    "texts": [
+        {
+            "id": 0,
+            "content": "2.33",
+            "column_min": 37,
+            "row_min": 7,
+            "column_max": 120,
+            "row_max": 51,
+            "width": 83,
+            "height": 44
+        },
+        {
+            "id": 1,
+            "content": "SUN NXT",
+            "column_min": 188,
+            "row_min": 186,
+            "column_max": 404,
+            "row_max": 236,
+            "width": 216,
+            "height": 50
+        },
+        {
+            "id": 2,
+            "content": "SUN NXT SHORTS",
+            "column_min": 578,
+            "row_min": 186,
+            "column_max": 994,
+            "row_max": 240,
+            "width": 416,
+            "height": 54
+        },
+        {
+            "id": 3,
+            "content": "Recently Added Movies",
+            "column_min": 22,
+            "row_min": 440,
+            "column_max": 476,
+            "row_max": 494,
+            "width": 454,
+            "height": 54
+        },
+        {
+            "id": 4,
+            "content": "SUN",
+            "column_min": 780,
+            "row_min": 532,
+            "column_max": 824,
+            "row_max": 556,
+            "width": 44,
+            "height": 24
+        },
+        {
+            "id": 5,
+            "content": "SUN",
+            "column_min": 878,
+            "row_min": 532,
+            "column_max": 924,
+            "row_max": 556,
+            "width": 46,
+            "height": 24
+        },
+        {
+            "id": 7,
+            "content": "Free",
+            "column_min": 369,
+            "row_min": 547,
+            "column_max": 424,
+            "row_max": 576,
+            "width": 55,
+            "height": 29
+        },
+        {
+            "id": 9,
+            "content": "N",
+            "column_min": 767,
+            "row_min": 549,
+            "column_max": 837,
+            "row_max": 585,
+            "width": 70,
+            "height": 36
+        },
+        {
+            "id": 10,
+            "content": "NT",
+            "column_min": 863,
+            "row_min": 547,
+            "column_max": 937,
+            "row_max": 583,
+            "width": 74,
+            "height": 36
+        },
+        {
+            "id": 12,
+            "content": "SUN",
+            "column_min": 163,
+            "row_min": 837,
+            "column_max": 297,
+            "row_max": 899,
+            "width": 134,
+            "height": 62
+        },
+        {
+            "id": 14,
+            "content": "Gungu",
+            "column_min": 546,
+            "row_min": 1118,
+            "column_max": 676,
+            "row_max": 1168,
+            "width": 130,
+            "height": 50
+        },
+        {
+            "id": 19,
+            "content": "New Movie",
+            "column_min": 549,
+            "row_min": 1241,
+            "column_max": 725,
+            "row_max": 1277,
+            "width": 176,
+            "height": 36
+        },
+        {
+            "id": 20,
+            "content": "Coming",
+            "column_min": 934,
+            "row_min": 1234,
+            "column_max": 1065,
+            "row_max": 1282,
+            "width": 131,
+            "height": 48
+        },
+        {
+            "id": 21,
+            "content": "20 Movies 2025",
+            "column_min": 102,
+            "row_min": 1336,
+            "column_max": 414,
+            "row_max": 1384,
+            "width": 312,
+            "height": 48
+        },
+        {
+            "id": 24,
+            "content": "Free",
+            "column_min": 481,
+            "row_min": 1443,
+            "column_max": 519,
+            "row_max": 1461,
+            "width": 38,
+            "height": 18
+        },
+        {
+            "id": 28,
+            "content": "IDoby",
+            "column_min": 931,
+            "row_min": 1439,
+            "column_max": 969,
+            "row_max": 1455,
+            "width": 38,
+            "height": 16
+        },
+        {
+            "id": 30,
+            "content": "goi",
+            "column_min": 632,
+            "row_min": 1720,
+            "column_max": 784,
+            "row_max": 1768,
+            "width": 152,
+            "height": 48
+        },
+        {
+            "id": 32,
+            "content": "BLACXMAIL",
+            "column_min": 267,
+            "row_min": 1743,
+            "column_max": 463,
+            "row_max": 1805,
+            "width": 196,
+            "height": 62
+        },
+        {
+            "id": 35,
+            "content": "Early Access",
+            "column_min": 286,
+            "row_min": 1851,
+            "column_max": 444,
+            "row_max": 1882,
+            "width": 158,
+            "height": 31
+        },
+        {
+            "id": 36,
+            "content": "#",
+            "column_min": 957,
+            "row_min": 1853,
+            "column_max": 975,
+            "row_max": 1875,
+            "width": 18,
+            "height": 22
+        },
+        {
+            "id": 37,
+            "content": "Trending",
+            "column_min": 976,
+            "row_min": 1845,
+            "column_max": 1080,
+            "row_max": 1881,
+            "width": 104,
+            "height": 36
+        },
+        {
+            "id": 38,
+            "content": "Top 20 Movies 2025",
+            "column_min": 22,
+            "row_min": 1946,
+            "column_max": 414,
+            "row_max": 1998,
+            "width": 392,
+            "height": 52
+        },
+        {
+            "id": 39,
+            "content": "Movies",
+            "column_min": 237,
+            "row_min": 2037,
+            "column_max": 361,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 40,
+            "content": "Live TV",
+            "column_min": 417,
+            "row_min": 2037,
+            "column_max": 541,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 41,
+            "content": "Free",
+            "column_min": 601,
+            "row_min": 2039,
+            "column_max": 679,
+            "row_max": 2077,
+            "width": 78,
+            "height": 38
+        },
+        {
+            "id": 42,
+            "content": "More",
+            "column_min": 746,
+            "row_min": 2037,
+            "column_max": 850,
+            "row_max": 2079,
+            "width": 104,
+            "height": 42
+        },
+        {
+            "id": 44,
+            "content": "6",
+            "column_min": 46,
+            "row_min": 2034,
+            "column_max": 98,
+            "row_max": 2112,
+            "width": 52,
+            "height": 78
+        },
+        {
+            "id": 45,
+            "content": "SUN",
+            "column_min": 516,
+            "row_min": 2176,
+            "column_max": 566,
+            "row_max": 2200,
+            "width": 50,
+            "height": 24
+        },
+        {
+            "id": 46,
+            "content": "NT",
+            "column_min": 499,
+            "row_min": 2195,
+            "column_max": 581,
+            "row_max": 2235,
+            "width": 82,
+            "height": 40
+        },
+        {
+            "id": 47,
+            "content": "Search",
+            "column_min": 66,
+            "row_min": 2272,
+            "column_max": 154,
+            "row_max": 2302,
+            "width": 88,
+            "height": 30
+        },
+        {
+            "id": 48,
+            "content": "Downloads",
+            "column_min": 256,
+            "row_min": 2272,
+            "column_max": 394,
+            "row_max": 2302,
+            "width": 138,
+            "height": 30
+        },
+        {
+            "id": 49,
+            "content": "Home",
+            "column_min": 501,
+            "row_min": 2273,
+            "column_max": 578,
+            "row_max": 2303,
+            "width": 77,
+            "height": 30
+        },
+        {
+            "id": 50,
+            "content": "Languages",
+            "column_min": 690,
+            "row_min": 2274,
+            "column_max": 824,
+            "row_max": 2306,
+            "width": 134,
+            "height": 32
+        },
+        {
+            "id": 51,
+            "content": "Profile",
+            "column_min": 934,
+            "row_min": 2272,
+            "column_max": 1016,
+            "row_max": 2302,
+            "width": 82,
+            "height": 30
+        },
+        {
+            "id": 53,
+            "content": "Top",
+            "column_min": 16,
+            "row_min": 1334,
+            "column_max": 105,
+            "row_max": 1393,
+            "width": 89,
+            "height": 59
+        }
+    ]
+}

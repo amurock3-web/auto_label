@@ -1,0 +1,289 @@
+{
+    "img_shape": [
+        2400,
+        1080,
+        3
+    ],
+    "texts": [
+        {
+            "id": 0,
+            "content": "2.34",
+            "column_min": 41,
+            "row_min": 13,
+            "column_max": 121,
+            "row_max": 51,
+            "width": 80,
+            "height": 38
+        },
+        {
+            "id": 1,
+            "content": "Free",
+            "column_min": 290,
+            "row_min": 42,
+            "column_max": 344,
+            "row_max": 68,
+            "width": 54,
+            "height": 26
+        },
+        {
+            "id": 2,
+            "content": "Free",
+            "column_min": 620,
+            "row_min": 42,
+            "column_max": 674,
+            "row_max": 68,
+            "width": 54,
+            "height": 26
+        },
+        {
+            "id": 4,
+            "content": "SUN NXT",
+            "column_min": 188,
+            "row_min": 186,
+            "column_max": 404,
+            "row_max": 236,
+            "width": 216,
+            "height": 50
+        },
+        {
+            "id": 5,
+            "content": "SUN NXT SHORTS",
+            "column_min": 578,
+            "row_min": 186,
+            "column_max": 994,
+            "row_max": 238,
+            "width": 416,
+            "height": 52
+        },
+        {
+            "id": 9,
+            "content": "Icon Testing",
+            "column_min": 20,
+            "row_min": 514,
+            "column_max": 264,
+            "row_max": 571,
+            "width": 244,
+            "height": 57
+        },
+        {
+            "id": 14,
+            "content": "NTEXCLUSIVE",
+            "column_min": 34,
+            "row_min": 620,
+            "column_max": 120,
+            "row_max": 646,
+            "width": 86,
+            "height": 26
+        },
+        {
+            "id": 18,
+            "content": "35",
+            "column_min": 794,
+            "row_min": 898,
+            "column_max": 902,
+            "row_max": 976,
+            "width": 108,
+            "height": 78
+        },
+        {
+            "id": 19,
+            "content": "Most Viewed",
+            "column_min": 112,
+            "row_min": 1026,
+            "column_max": 266,
+            "row_max": 1052,
+            "width": 154,
+            "height": 26
+        },
+        {
+            "id": 20,
+            "content": "Badge Anchoredrail",
+            "column_min": 22,
+            "row_min": 1097,
+            "column_max": 401,
+            "row_max": 1152,
+            "width": 379,
+            "height": 55
+        },
+        {
+            "id": 21,
+            "content": "SUN",
+            "column_min": 563,
+            "row_min": 1189,
+            "column_max": 599,
+            "row_max": 1205,
+            "width": 36,
+            "height": 16
+        },
+        {
+            "id": 22,
+            "content": "Free",
+            "column_min": 460,
+            "row_min": 1199,
+            "column_max": 517,
+            "row_max": 1229,
+            "width": 57,
+            "height": 30
+        },
+        {
+            "id": 23,
+            "content": "N",
+            "column_min": 548,
+            "row_min": 1200,
+            "column_max": 584,
+            "row_max": 1228,
+            "width": 36,
+            "height": 28
+        },
+        {
+            "id": 27,
+            "content": "Doby",
+            "column_min": 289,
+            "row_min": 1401,
+            "column_max": 319,
+            "row_max": 1421,
+            "width": 30,
+            "height": 20
+        },
+        {
+            "id": 30,
+            "content": "8",
+            "column_min": 61,
+            "row_min": 1371,
+            "column_max": 140,
+            "row_max": 1566,
+            "width": 79,
+            "height": 195
+        },
+        {
+            "id": 32,
+            "content": "ADHIKKAM",
+            "column_min": 576,
+            "row_min": 1522,
+            "column_max": 824,
+            "row_max": 1582,
+            "width": 248,
+            "height": 60
+        },
+        {
+            "id": 34,
+            "content": "Most Viewed",
+            "column_min": 616,
+            "row_min": 1610,
+            "column_max": 768,
+            "row_max": 1636,
+            "width": 152,
+            "height": 26
+        },
+        {
+            "id": 35,
+            "content": "Most Viewe",
+            "column_min": 944,
+            "row_min": 1610,
+            "column_max": 1080,
+            "row_max": 1636,
+            "width": 136,
+            "height": 26
+        },
+        {
+            "id": 36,
+            "content": "Movies",
+            "column_min": 235,
+            "row_min": 2037,
+            "column_max": 361,
+            "row_max": 2077,
+            "width": 126,
+            "height": 40
+        },
+        {
+            "id": 37,
+            "content": "Live TV",
+            "column_min": 417,
+            "row_min": 2037,
+            "column_max": 541,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 38,
+            "content": "Free",
+            "column_min": 601,
+            "row_min": 2041,
+            "column_max": 679,
+            "row_max": 2077,
+            "width": 78,
+            "height": 36
+        },
+        {
+            "id": 39,
+            "content": "More",
+            "column_min": 746,
+            "row_min": 2035,
+            "column_max": 850,
+            "row_max": 2079,
+            "width": 104,
+            "height": 44
+        },
+        {
+            "id": 40,
+            "content": "SUN",
+            "column_min": 516,
+            "row_min": 2176,
+            "column_max": 566,
+            "row_max": 2202,
+            "width": 50,
+            "height": 26
+        },
+        {
+            "id": 41,
+            "content": "NT",
+            "column_min": 499,
+            "row_min": 2195,
+            "column_max": 581,
+            "row_max": 2235,
+            "width": 82,
+            "height": 40
+        },
+        {
+            "id": 42,
+            "content": "Search",
+            "column_min": 66,
+            "row_min": 2272,
+            "column_max": 154,
+            "row_max": 2302,
+            "width": 88,
+            "height": 30
+        },
+        {
+            "id": 43,
+            "content": "Downloads",
+            "column_min": 256,
+            "row_min": 2272,
+            "column_max": 394,
+            "row_max": 2302,
+            "width": 138,
+            "height": 30
+        },
+        {
+            "id": 45,
+            "content": "Languages",
+            "column_min": 686,
+            "row_min": 2270,
+            "column_max": 825,
+            "row_max": 2310,
+            "width": 139,
+            "height": 40
+        },
+        {
+            "id": 46,
+            "content": "Profile",
+            "column_min": 934,
+            "row_min": 2272,
+            "column_max": 1016,
+            "row_max": 2302,
+            "width": 82,
+            "height": 30
+        }
+    ]
+}

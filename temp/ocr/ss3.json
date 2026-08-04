@@ -1,0 +1,329 @@
+{
+    "img_shape": [
+        2400,
+        1080,
+        3
+    ],
+    "texts": [
+        {
+            "id": 0,
+            "content": "2",
+            "column_min": 43,
+            "row_min": 15,
+            "column_max": 63,
+            "row_max": 43,
+            "width": 20,
+            "height": 28
+        },
+        {
+            "id": 4,
+            "content": "Viewe",
+            "column_min": 1008,
+            "row_min": 150,
+            "column_max": 1080,
+            "row_max": 176,
+            "width": 72,
+            "height": 26
+        },
+        {
+            "id": 5,
+            "content": "SUN NXT",
+            "column_min": 188,
+            "row_min": 186,
+            "column_max": 404,
+            "row_max": 236,
+            "width": 216,
+            "height": 50
+        },
+        {
+            "id": 6,
+            "content": "SUN NXT SHORTS",
+            "column_min": 578,
+            "row_min": 186,
+            "column_max": 994,
+            "row_max": 238,
+            "width": 416,
+            "height": 52
+        },
+        {
+            "id": 7,
+            "content": "VIK",
+            "column_min": 62,
+            "row_min": 548,
+            "column_max": 416,
+            "row_max": 700,
+            "width": 354,
+            "height": 152
+        },
+        {
+            "id": 8,
+            "content": "AM",
+            "column_min": 682,
+            "row_min": 540,
+            "column_max": 1045,
+            "row_max": 701,
+            "width": 363,
+            "height": 161
+        },
+        {
+            "id": 9,
+            "content": "SUN",
+            "column_min": 61,
+            "row_min": 909,
+            "column_max": 91,
+            "row_max": 925,
+            "width": 30,
+            "height": 16
+        },
+        {
+            "id": 10,
+            "content": "NT",
+            "column_min": 50,
+            "row_min": 916,
+            "column_max": 100,
+            "row_max": 944,
+            "width": 50,
+            "height": 28
+        },
+        {
+            "id": 11,
+            "content": "4K",
+            "column_min": 607,
+            "row_min": 915,
+            "column_max": 633,
+            "row_max": 933,
+            "width": 26,
+            "height": 18
+        },
+        {
+            "id": 18,
+            "content": "#apahe",
+            "column_min": 884,
+            "row_min": 1152,
+            "column_max": 1080,
+            "row_max": 1204,
+            "width": 196,
+            "height": 52
+        },
+        {
+            "id": 21,
+            "content": "New Movie",
+            "column_min": 117,
+            "row_min": 1233,
+            "column_max": 221,
+            "row_max": 1253,
+            "width": 104,
+            "height": 20
+        },
+        {
+            "id": 22,
+            "content": "Recently Added",
+            "column_min": 371,
+            "row_min": 1231,
+            "column_max": 520,
+            "row_max": 1258,
+            "width": 149,
+            "height": 27
+        },
+        {
+            "id": 23,
+            "content": "Trending",
+            "column_min": 687,
+            "row_min": 1228,
+            "column_max": 775,
+            "row_max": 1258,
+            "width": 88,
+            "height": 30
+        },
+        {
+            "id": 24,
+            "content": "Recently Added",
+            "column_min": 926,
+            "row_min": 1232,
+            "column_max": 1074,
+            "row_max": 1256,
+            "width": 148,
+            "height": 24
+        },
+        {
+            "id": 25,
+            "content": "Badge Romance",
+            "column_min": 22,
+            "row_min": 1366,
+            "column_max": 340,
+            "row_max": 1422,
+            "width": 318,
+            "height": 56
+        },
+        {
+            "id": 27,
+            "content": "Loqibm",
+            "column_min": 405,
+            "row_min": 1453,
+            "column_max": 632,
+            "row_max": 1546,
+            "width": 227,
+            "height": 93
+        },
+        {
+            "id": 28,
+            "content": "Free",
+            "column_min": 947,
+            "row_min": 1473,
+            "column_max": 1003,
+            "row_max": 1502,
+            "width": 56,
+            "height": 29
+        },
+        {
+            "id": 31,
+            "content": "ROTATCE",
+            "column_min": 45,
+            "row_min": 1781,
+            "column_max": 339,
+            "row_max": 1845,
+            "width": 294,
+            "height": 64
+        },
+        {
+            "id": 33,
+            "content": "Coming Soon",
+            "column_min": 107,
+            "row_min": 1875,
+            "column_max": 268,
+            "row_max": 1906,
+            "width": 161,
+            "height": 31
+        },
+        {
+            "id": 34,
+            "content": "10 Movies",
+            "column_min": 105,
+            "row_min": 1951,
+            "column_max": 307,
+            "row_max": 1995,
+            "width": 202,
+            "height": 44
+        },
+        {
+            "id": 35,
+            "content": "Movies",
+            "column_min": 237,
+            "row_min": 2037,
+            "column_max": 361,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 36,
+            "content": "Live TV",
+            "column_min": 417,
+            "row_min": 2037,
+            "column_max": 541,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 37,
+            "content": "Free",
+            "column_min": 601,
+            "row_min": 2039,
+            "column_max": 679,
+            "row_max": 2077,
+            "width": 78,
+            "height": 38
+        },
+        {
+            "id": 38,
+            "content": "More",
+            "column_min": 746,
+            "row_min": 2035,
+            "column_max": 850,
+            "row_max": 2079,
+            "width": 104,
+            "height": 44
+        },
+        {
+            "id": 40,
+            "content": "SUN",
+            "column_min": 516,
+            "row_min": 2176,
+            "column_max": 566,
+            "row_max": 2200,
+            "width": 50,
+            "height": 24
+        },
+        {
+            "id": 41,
+            "content": "NT",
+            "column_min": 499,
+            "row_min": 2193,
+            "column_max": 582,
+            "row_max": 2236,
+            "width": 83,
+            "height": 43
+        },
+        {
+            "id": 42,
+            "content": "Search",
+            "column_min": 66,
+            "row_min": 2272,
+            "column_max": 154,
+            "row_max": 2302,
+            "width": 88,
+            "height": 30
+        },
+        {
+            "id": 43,
+            "content": "Downloads",
+            "column_min": 256,
+            "row_min": 2272,
+            "column_max": 394,
+            "row_max": 2302,
+            "width": 138,
+            "height": 30
+        },
+        {
+            "id": 44,
+            "content": "Home",
+            "column_min": 501,
+            "row_min": 2273,
+            "column_max": 580,
+            "row_max": 2305,
+            "width": 79,
+            "height": 32
+        },
+        {
+            "id": 45,
+            "content": "Languages",
+            "column_min": 688,
+            "row_min": 2274,
+            "column_max": 824,
+            "row_max": 2306,
+            "width": 136,
+            "height": 32
+        },
+        {
+            "id": 46,
+            "content": "Profile",
+            "column_min": 934,
+            "row_min": 2272,
+            "column_max": 1016,
+            "row_max": 2302,
+            "width": 82,
+            "height": 30
+        },
+        {
+            "id": 49,
+            "content": "Top",
+            "column_min": 17,
+            "row_min": 1946,
+            "column_max": 104,
+            "row_max": 2004,
+            "width": 87,
+            "height": 58
+        }
+    ]
+}

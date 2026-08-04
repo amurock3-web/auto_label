@@ -1,0 +1,369 @@
+{
+    "img_shape": [
+        2400,
+        1080,
+        3
+    ],
+    "texts": [
+        {
+            "id": 0,
+            "content": "1.51",
+            "column_min": 41,
+            "row_min": 11,
+            "column_max": 117,
+            "row_max": 49,
+            "width": 76,
+            "height": 38
+        },
+        {
+            "id": 1,
+            "content": "SUN NXT",
+            "column_min": 188,
+            "row_min": 186,
+            "column_max": 404,
+            "row_max": 236,
+            "width": 216,
+            "height": 50
+        },
+        {
+            "id": 2,
+            "content": "SUN NXT SHORTS",
+            "column_min": 578,
+            "row_min": 186,
+            "column_max": 994,
+            "row_max": 240,
+            "width": 416,
+            "height": 54
+        },
+        {
+            "id": 4,
+            "content": "Ma",
+            "column_min": 63,
+            "row_min": 305,
+            "column_max": 258,
+            "row_max": 367,
+            "width": 195,
+            "height": 62
+        },
+        {
+            "id": 6,
+            "content": "TCH",
+            "column_min": 506,
+            "row_min": 412,
+            "column_max": 1047,
+            "row_max": 673,
+            "width": 541,
+            "height": 261
+        },
+        {
+            "id": 7,
+            "content": "FRE",
+            "column_min": 44,
+            "row_min": 723,
+            "column_max": 846,
+            "row_max": 1125,
+            "width": 802,
+            "height": 402
+        },
+        {
+            "id": 9,
+            "content": "CO POWERED BY",
+            "column_min": 432,
+            "row_min": 1307,
+            "column_max": 648,
+            "row_max": 1338,
+            "width": 216,
+            "height": 31
+        },
+        {
+            "id": 10,
+            "content": "LOREAL",
+            "column_min": 443,
+            "row_min": 1375,
+            "column_max": 635,
+            "row_max": 1419,
+            "width": 192,
+            "height": 44
+        },
+        {
+            "id": 11,
+            "content": "PARis",
+            "column_min": 507,
+            "row_min": 1413,
+            "column_max": 575,
+            "row_max": 1433,
+            "width": 68,
+            "height": 20
+        },
+        {
+            "id": 12,
+            "content": "Newly Added",
+            "column_min": 415,
+            "row_min": 1497,
+            "column_max": 664,
+            "row_max": 1548,
+            "width": 249,
+            "height": 51
+        },
+        {
+            "id": 13,
+            "content": "TAMIL",
+            "column_min": 286,
+            "row_min": 1578,
+            "column_max": 372,
+            "row_max": 1608,
+            "width": 86,
+            "height": 30
+        },
+        {
+            "id": 14,
+            "content": "ACTION",
+            "column_min": 386,
+            "row_min": 1576,
+            "column_max": 488,
+            "row_max": 1608,
+            "width": 102,
+            "height": 32
+        },
+        {
+            "id": 15,
+            "content": "DRAMA",
+            "column_min": 502,
+            "row_min": 1578,
+            "column_max": 604,
+            "row_max": 1608,
+            "width": 102,
+            "height": 30
+        },
+        {
+            "id": 16,
+            "content": "FAMILY",
+            "column_min": 620,
+            "row_min": 1578,
+            "column_max": 716,
+            "row_max": 1608,
+            "width": 96,
+            "height": 30
+        },
+        {
+            "id": 17,
+            "content": "2021",
+            "column_min": 730,
+            "row_min": 1578,
+            "column_max": 794,
+            "row_max": 1608,
+            "width": 64,
+            "height": 30
+        },
+        {
+            "id": 18,
+            "content": "13+",
+            "column_min": 447,
+            "row_min": 1657,
+            "column_max": 477,
+            "row_max": 1673,
+            "width": 30,
+            "height": 16
+        },
+        {
+            "id": 19,
+            "content": "SUB",
+            "column_min": 519,
+            "row_min": 1653,
+            "column_max": 563,
+            "row_max": 1673,
+            "width": 44,
+            "height": 20
+        },
+        {
+            "id": 20,
+            "content": "4K",
+            "column_min": 605,
+            "row_min": 1653,
+            "column_max": 635,
+            "row_max": 1673,
+            "width": 30,
+            "height": 20
+        },
+        {
+            "id": 21,
+            "content": "Plan Based",
+            "column_min": 22,
+            "row_min": 1830,
+            "column_max": 244,
+            "row_max": 1878,
+            "width": 222,
+            "height": 48
+        },
+        {
+            "id": 22,
+            "content": "4k DV HDR 10+ Movies",
+            "column_min": 271,
+            "row_min": 1833,
+            "column_max": 711,
+            "row_max": 1877,
+            "width": 440,
+            "height": 44
+        },
+        {
+            "id": 23,
+            "content": "IILL THI: SECIETS",
+            "column_min": 794,
+            "row_min": 1944,
+            "column_max": 998,
+            "row_max": 1976,
+            "width": 204,
+            "height": 32
+        },
+        {
+            "id": 24,
+            "content": "STHY HIIIEN?",
+            "column_min": 818,
+            "row_min": 1972,
+            "column_max": 974,
+            "row_max": 2004,
+            "width": 156,
+            "height": 32
+        },
+        {
+            "id": 26,
+            "content": "Movies",
+            "column_min": 243,
+            "row_min": 2037,
+            "column_max": 367,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 27,
+            "content": "Live TV",
+            "column_min": 425,
+            "row_min": 2039,
+            "column_max": 549,
+            "row_max": 2077,
+            "width": 124,
+            "height": 38
+        },
+        {
+            "id": 28,
+            "content": "Free",
+            "column_min": 607,
+            "row_min": 2039,
+            "column_max": 685,
+            "row_max": 2077,
+            "width": 78,
+            "height": 38
+        },
+        {
+            "id": 29,
+            "content": "More",
+            "column_min": 755,
+            "row_min": 2039,
+            "column_max": 843,
+            "row_max": 2077,
+            "width": 88,
+            "height": 38
+        },
+        {
+            "id": 30,
+            "content": "XMAIL",
+            "column_min": 874,
+            "row_min": 2020,
+            "column_max": 1022,
+            "row_max": 2100,
+            "width": 148,
+            "height": 80
+        },
+        {
+            "id": 31,
+            "content": "LO",
+            "column_min": 175,
+            "row_min": 2083,
+            "column_max": 201,
+            "row_max": 2097,
+            "width": 26,
+            "height": 14
+        },
+        {
+            "id": 32,
+            "content": "A",
+            "column_min": 444,
+            "row_min": 2104,
+            "column_max": 584,
+            "row_max": 2152,
+            "width": 140,
+            "height": 48
+        },
+        {
+            "id": 33,
+            "content": "SUN",
+            "column_min": 516,
+            "row_min": 2176,
+            "column_max": 566,
+            "row_max": 2200,
+            "width": 50,
+            "height": 24
+        },
+        {
+            "id": 34,
+            "content": "NT",
+            "column_min": 499,
+            "row_min": 2195,
+            "column_max": 581,
+            "row_max": 2235,
+            "width": 82,
+            "height": 40
+        },
+        {
+            "id": 35,
+            "content": "Search",
+            "column_min": 66,
+            "row_min": 2272,
+            "column_max": 154,
+            "row_max": 2302,
+            "width": 88,
+            "height": 30
+        },
+        {
+            "id": 36,
+            "content": "Downloads",
+            "column_min": 256,
+            "row_min": 2272,
+            "column_max": 394,
+            "row_max": 2302,
+            "width": 138,
+            "height": 30
+        },
+        {
+            "id": 37,
+            "content": "Home",
+            "column_min": 502,
+            "row_min": 2274,
+            "column_max": 580,
+            "row_max": 2304,
+            "width": 78,
+            "height": 30
+        },
+        {
+            "id": 38,
+            "content": "Languages",
+            "column_min": 688,
+            "row_min": 2274,
+            "column_max": 824,
+            "row_max": 2306,
+            "width": 136,
+            "height": 32
+        },
+        {
+            "id": 39,
+            "content": "Profile",
+            "column_min": 934,
+            "row_min": 2272,
+            "column_max": 1016,
+            "row_max": 2302,
+            "width": 82,
+            "height": 30
+        }
+    ]
+}

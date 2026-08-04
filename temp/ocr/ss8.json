@@ -1,0 +1,289 @@
+{
+    "img_shape": [
+        2400,
+        1080,
+        3
+    ],
+    "texts": [
+        {
+            "id": 0,
+            "content": "2.33",
+            "column_min": 37,
+            "row_min": 9,
+            "column_max": 119,
+            "row_max": 51,
+            "width": 82,
+            "height": 42
+        },
+        {
+            "id": 1,
+            "content": "Plan Based",
+            "column_min": 22,
+            "row_min": 66,
+            "column_max": 244,
+            "row_max": 114,
+            "width": 222,
+            "height": 48
+        },
+        {
+            "id": 2,
+            "content": "SD Movies",
+            "column_min": 269,
+            "row_min": 69,
+            "column_max": 479,
+            "row_max": 111,
+            "width": 210,
+            "height": 42
+        },
+        {
+            "id": 3,
+            "content": "SUN NXT",
+            "column_min": 188,
+            "row_min": 186,
+            "column_max": 404,
+            "row_max": 236,
+            "width": 216,
+            "height": 50
+        },
+        {
+            "id": 4,
+            "content": "SUN NXT SHORTS",
+            "column_min": 578,
+            "row_min": 186,
+            "column_max": 994,
+            "row_max": 240,
+            "width": 416,
+            "height": 54
+        },
+        {
+            "id": 5,
+            "content": "KUDIYIRANTHA KOIL",
+            "column_min": 230,
+            "row_min": 274,
+            "column_max": 434,
+            "row_max": 298,
+            "width": 204,
+            "height": 24
+        },
+        {
+            "id": 6,
+            "content": "November Movie Anniversary 2025",
+            "column_min": 21,
+            "row_min": 548,
+            "column_max": 695,
+            "row_max": 609,
+            "width": 674,
+            "height": 61
+        },
+        {
+            "id": 7,
+            "content": "4K",
+            "column_min": 41,
+            "row_min": 641,
+            "column_max": 71,
+            "row_max": 659,
+            "width": 30,
+            "height": 18
+        },
+        {
+            "id": 18,
+            "content": "Coming Soon",
+            "column_min": 437,
+            "row_min": 1062,
+            "column_max": 596,
+            "row_max": 1092,
+            "width": 159,
+            "height": 30
+        },
+        {
+            "id": 23,
+            "content": "November Celebrity Birthday 2025",
+            "column_min": 21,
+            "row_min": 1127,
+            "column_max": 681,
+            "row_max": 1191,
+            "width": 660,
+            "height": 64
+        },
+        {
+            "id": 24,
+            "content": "01",
+            "column_min": 87,
+            "row_min": 1225,
+            "column_max": 127,
+            "row_max": 1267,
+            "width": 40,
+            "height": 42
+        },
+        {
+            "id": 25,
+            "content": "02",
+            "column_min": 773,
+            "row_min": 1225,
+            "column_max": 815,
+            "row_max": 1267,
+            "width": 42,
+            "height": 42
+        },
+        {
+            "id": 26,
+            "content": "NOV",
+            "column_min": 92,
+            "row_min": 1260,
+            "column_max": 130,
+            "row_max": 1290,
+            "width": 38,
+            "height": 30
+        },
+        {
+            "id": 27,
+            "content": "NOV",
+            "column_min": 778,
+            "row_min": 1260,
+            "column_max": 816,
+            "row_max": 1288,
+            "width": 38,
+            "height": 28
+        },
+        {
+            "id": 30,
+            "content": "ILEANA D'CRUZ",
+            "column_min": 67,
+            "row_min": 1365,
+            "column_max": 351,
+            "row_max": 1403,
+            "width": 284,
+            "height": 38
+        },
+        {
+            "id": 31,
+            "content": "KUNCHAcko",
+            "column_min": 732,
+            "row_min": 1354,
+            "column_max": 1054,
+            "row_max": 1404,
+            "width": 322,
+            "height": 50
+        },
+        {
+            "id": 32,
+            "content": "BOBAN",
+            "column_min": 801,
+            "row_min": 1397,
+            "column_max": 987,
+            "row_max": 1441,
+            "width": 186,
+            "height": 44
+        },
+        {
+            "id": 34,
+            "content": "Movies",
+            "column_min": 237,
+            "row_min": 2037,
+            "column_max": 361,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 35,
+            "content": "Live TV",
+            "column_min": 417,
+            "row_min": 2037,
+            "column_max": 541,
+            "row_max": 2077,
+            "width": 124,
+            "height": 40
+        },
+        {
+            "id": 36,
+            "content": "Free",
+            "column_min": 601,
+            "row_min": 2039,
+            "column_max": 679,
+            "row_max": 2077,
+            "width": 78,
+            "height": 38
+        },
+        {
+            "id": 37,
+            "content": "More",
+            "column_min": 746,
+            "row_min": 2035,
+            "column_max": 850,
+            "row_max": 2079,
+            "width": 104,
+            "height": 44
+        },
+        {
+            "id": 38,
+            "content": "Recentlv Added Movies",
+            "column_min": 23,
+            "row_min": 2112,
+            "column_max": 475,
+            "row_max": 2155,
+            "width": 452,
+            "height": 43
+        },
+        {
+            "id": 39,
+            "content": "SUN",
+            "column_min": 516,
+            "row_min": 2176,
+            "column_max": 566,
+            "row_max": 2200,
+            "width": 50,
+            "height": 24
+        },
+        {
+            "id": 40,
+            "content": "NT",
+            "column_min": 499,
+            "row_min": 2195,
+            "column_max": 581,
+            "row_max": 2235,
+            "width": 82,
+            "height": 40
+        },
+        {
+            "id": 41,
+            "content": "Search",
+            "column_min": 66,
+            "row_min": 2272,
+            "column_max": 154,
+            "row_max": 2302,
+            "width": 88,
+            "height": 30
+        },
+        {
+            "id": 42,
+            "content": "Downloads",
+            "column_min": 256,
+            "row_min": 2272,
+            "column_max": 394,
+            "row_max": 2302,
+            "width": 138,
+            "height": 30
+        },
+        {
+            "id": 44,
+            "content": "Languages",
+            "column_min": 690,
+            "row_min": 2274,
+            "column_max": 824,
+            "row_max": 2306,
+            "width": 134,
+            "height": 32
+        },
+        {
+            "id": 45,
+            "content": "Profile",
+            "column_min": 934,
+            "row_min": 2272,
+            "column_max": 1016,
+            "row_max": 2302,
+            "width": 82,
+            "height": 30
+        }
+    ]
+}
