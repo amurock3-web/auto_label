@@ -7,17 +7,17 @@ import easyocr
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
-# ── load SAM ────────────────────────────────────────
 from sam_detector import load_sam_model, detect_elements_sam
+from embedding_comparator import (load_embedding_model,
+                                   compare_visual)
 
 # ── config ──────────────────────────────────────────
-TEMPLATE_PATH   = "compare/template.jpeg"
+TEMPLATE_PATH   = "compare/template.png"
 PRODUCTION_PATH = "compare/production.png"
 
-COLOR_THRESHOLD    = 15   # Delta-E, human noticeable difference
-POSITION_THRESHOLD = 0.05  # 5% of screen
-SIZE_THRESHOLD     = 0.02  # 2% area difference
-TEXT_MATCH         = True  # check text content
+SIMILARITY_THRESHOLD = 0.75  # below this = visual mismatch
+POSITION_THRESHOLD   = 0.05  # 5% of screen
+SIZE_THRESHOLD       = 0.02  # 2% area difference
 
 # ── OCR ─────────────────────────────────────────────
 reader = easyocr.Reader(['en'], gpu=False)
@@ -33,19 +33,6 @@ def compute_iou(box1, box2):
     area2 = (box2[2]-box2[0]) * (box2[3]-box2[1])
     union = area1 + area2 - intersection
     return intersection / union if union > 0 else 0
-
-def get_avg_color_lab(img, elem):
-    crop = img[
-        elem['row_min']:elem['row_max'],
-        elem['col_min']:elem['col_max']
-    ]
-    if crop.size == 0:
-        return np.array([0, 0, 0])
-    lab = cv2.cvtColor(crop, cv2.COLOR_BGR2LAB)
-    return lab.reshape(-1, 3).mean(axis=0)
-
-def delta_e(lab1, lab2):
-    return np.linalg.norm(lab1 - lab2)
 
 def get_text(img, elem):
     crop = img[
@@ -68,7 +55,6 @@ def normalize(elements, img_w, img_h):
 def match_elements(list_a, list_b, max_dist=0.1):
     matches = []
     unmatched_a = []
-    unmatched_b = list(range(len(list_b)))
     used_b = set()
 
     for i, a in enumerate(list_a):
@@ -100,17 +86,18 @@ def match_elements(list_a, list_b, max_dist=0.1):
     ]
     return matches, unmatched_a, unmatched_b_elems
 
-# ── main comparison ──────────────────────────────────
-def compare(template_path, production_path, sam_model):
+# ── full comparison ──────────────────────────────────
+def compare(template_path, production_path,
+            sam_model, embedding_model):
     print("\nLoading images...")
     img_t = cv2.imread(template_path)
     img_p = cv2.imread(production_path)
 
     if img_t is None:
-        print(f"Cannot read template: {template_path}")
+        print(f"Cannot read: {template_path}")
         return
     if img_p is None:
-        print(f"Cannot read production: {production_path}")
+        print(f"Cannot read: {production_path}")
         return
 
     h_t, w_t = img_t.shape[:2]
@@ -140,39 +127,44 @@ def compare(template_path, production_path, sam_model):
         elems_t, elems_p)
 
     print(f"Matched: {len(matches)}")
-    print(f"Missing in production: {len(missing)}")
-    print(f"Extra in production: {len(extra)}")
+    print(f"Missing: {len(missing)}")
+    print(f"Extra: {len(extra)}")
 
     # compare matched pairs
-    print("\nComparing matched elements...")
+    print("\nComparing elements...")
     issues = []
     ok_pairs = []
 
     for t_elem, p_elem in matches:
         elem_issues = []
 
-        # skip dynamic content (posters)
+        # skip dynamic poster content
         if t_elem['type'] == 'Image':
             ok_pairs.append((t_elem, p_elem))
             continue
 
-        # color check
-        lab_t = get_avg_color_lab(img_t, t_elem)
-        lab_p = get_avg_color_lab(img_p, p_elem)
-        de = delta_e(lab_t, lab_p)
-        if de > COLOR_THRESHOLD:
+        # ── visual embedding check ──────────────────
+        similarity, is_different = compare_visual(
+            img_t, img_p,
+            t_elem, p_elem,
+            embedding_model,
+            threshold=SIMILARITY_THRESHOLD
+        )
+        if is_different:
             elem_issues.append(
-                f"color mismatch (Delta-E={de:.1f})")
+                f"visual mismatch "
+                f"(similarity={similarity:.2f})")
 
-        # position check
+        # ── position check ──────────────────────────
         dx = abs(t_elem['nx'] - p_elem['nx'])
         dy = abs(t_elem['ny'] - p_elem['ny'])
-        if dx > POSITION_THRESHOLD or dy > POSITION_THRESHOLD:
+        if dx > POSITION_THRESHOLD or \
+           dy > POSITION_THRESHOLD:
             elem_issues.append(
                 f"position shifted "
                 f"(dx={dx:.2f}, dy={dy:.2f})")
 
-        # size check
+        # ── size check ──────────────────────────────
         area_t = t_elem['nw'] * t_elem['nh']
         area_p = p_elem['nw'] * p_elem['nh']
         size_diff = abs(area_t - area_p)
@@ -181,7 +173,7 @@ def compare(template_path, production_path, sam_model):
                 f"size mismatch "
                 f"(diff={size_diff:.3f})")
 
-        # orientation check
+        # ── orientation check ───────────────────────
         ratio_t = t_elem['nw'] / t_elem['nh'] \
             if t_elem['nh'] > 0 else 1
         ratio_p = p_elem['nw'] / p_elem['nh'] \
@@ -193,7 +185,7 @@ def compare(template_path, production_path, sam_model):
                 f"(template={ratio_t:.2f}, "
                 f"production={ratio_p:.2f})")
 
-        # text check
+        # ── text check ──────────────────────────────
         if t_elem['type'] == 'Text':
             text_t = get_text(img_t, t_elem)
             text_p = get_text(img_p, p_elem)
@@ -201,11 +193,11 @@ def compare(template_path, production_path, sam_model):
                text_t.lower() != text_p.lower():
                 elem_issues.append(
                     f"text mismatch "
-                    f"(template='{text_t}', "
-                    f"production='{text_p}')")
+                    f"('{text_t}' vs '{text_p}')")
 
         if elem_issues:
-            issues.append((t_elem, p_elem, elem_issues))
+            issues.append(
+                (t_elem, p_elem, elem_issues))
         else:
             ok_pairs.append((t_elem, p_elem))
 
@@ -213,28 +205,31 @@ def compare(template_path, production_path, sam_model):
     print("\n" + "="*50)
     print("COMPARISON REPORT")
     print("="*50)
-    print(f"Total matched: {len(matches)}")
-    print(f"Issues found: {len(issues)}")
-    print(f"Missing elements: {len(missing)}")
-    print(f"Extra elements: {len(extra)}")
+    print(f"Total matched:   {len(matches)}")
+    print(f"Issues found:    {len(issues)}")
+    print(f"Missing:         {len(missing)}")
+    print(f"Extra:           {len(extra)}")
     print("-"*50)
 
-    for t_elem, p_elem, elem_issues in issues:
-        print(f"\n[{t_elem['type']}] "
-              f"at template ({t_elem['col_min']},"
-              f"{t_elem['row_min']}):")
-        for issue in elem_issues:
-            print(f"  ⚠ {issue}")
+    if not issues and not missing and not extra:
+        print("\n✅ Screens match perfectly")
+    else:
+        for t_e, p_e, elem_issues in issues:
+            print(f"\n[{t_e['type']}] "
+                  f"at ({t_e['col_min']},"
+                  f"{t_e['row_min']}):")
+            for issue in elem_issues:
+                print(f"  ⚠ {issue}")
 
-    for e in missing:
-        print(f"\n[MISSING] {e['type']} "
-              f"at ({e['col_min']},{e['row_min']}) "
-              f"not found in production")
+        for e in missing:
+            print(f"\n[MISSING] {e['type']} "
+                  f"at ({e['col_min']},"
+                  f"{e['row_min']})")
 
-    for e in extra:
-        print(f"\n[EXTRA] {e['type']} "
-              f"at ({e['col_min']},{e['row_min']}) "
-              f"not in template")
+        for e in extra:
+            print(f"\n[EXTRA] {e['type']} "
+                  f"at ({e['col_min']},"
+                  f"{e['row_min']})")
 
     # visualize
     print("\nGenerating visual report...")
@@ -244,6 +239,115 @@ def compare(template_path, production_path, sam_model):
 
     return issues, missing, extra
 
+# ── layout only comparison ───────────────────────────
+def compare_layout_only(template_path, production_path,
+                        sam_model):
+    print("\n=== LAYOUT-ONLY COMPARISON ===")
+
+    img_t = cv2.imread(template_path)
+    img_p = cv2.imread(production_path)
+
+    if img_t is None or img_p is None:
+        print("Cannot read images")
+        return
+
+    h_t, w_t = img_t.shape[:2]
+    h_p, w_p = img_p.shape[:2]
+
+    print("Detecting elements in template...")
+    elems_t, _, _ = detect_elements_sam(
+        template_path, sam_model)
+
+    print("Detecting elements in production...")
+    elems_p, _, _ = detect_elements_sam(
+        production_path, sam_model)
+
+    elems_t = normalize(elems_t, w_t, h_t)
+    elems_p = normalize(elems_p, w_p, h_p)
+
+    matches, missing, extra = match_elements(
+        elems_t, elems_p)
+
+    issues = []
+    ok_pairs = []
+
+    for t_elem, p_elem in matches:
+        elem_issues = []
+
+        dx = abs(t_elem['nx'] - p_elem['nx'])
+        dy = abs(t_elem['ny'] - p_elem['ny'])
+        if dx > POSITION_THRESHOLD or \
+           dy > POSITION_THRESHOLD:
+            elem_issues.append(
+                f"position shifted "
+                f"(dx={dx:.2f}, dy={dy:.2f})")
+
+        area_t = t_elem['nw'] * t_elem['nh']
+        area_p = p_elem['nw'] * p_elem['nh']
+        size_diff = abs(area_t - area_p)
+        if size_diff > SIZE_THRESHOLD:
+            elem_issues.append(
+                f"size mismatch "
+                f"(diff={size_diff:.3f})")
+
+        ratio_t = t_elem['nw'] / t_elem['nh'] \
+            if t_elem['nh'] > 0 else 1
+        ratio_p = p_elem['nw'] / p_elem['nh'] \
+            if p_elem['nh'] > 0 else 1
+        if ratio_t > 0 and \
+           abs(ratio_t - ratio_p) / ratio_t > 0.25:
+            elem_issues.append(
+                f"orientation off "
+                f"(template={ratio_t:.2f}, "
+                f"production={ratio_p:.2f})")
+
+        if elem_issues:
+            issues.append(
+                (t_elem, p_elem, elem_issues))
+        else:
+            ok_pairs.append((t_elem, p_elem))
+
+    print("="*50)
+    print("LAYOUT REPORT")
+    print("="*50)
+    print(f"Matched:  {len(matches)}")
+    print(f"Issues:   {len(issues)}")
+    print(f"Missing:  {len(missing)}")
+    print(f"Extra:    {len(extra)}")
+    print("-"*50)
+
+    if not issues and not missing and not extra:
+        print("\n✅ Layout matches perfectly")
+    else:
+        for t_e, p_e, elem_issues in issues:
+            print(f"\n[{t_e['type']}] "
+                  f"at ({t_e['col_min']},"
+                  f"{t_e['row_min']}):")
+            for issue in elem_issues:
+                print(f"  ⚠ {issue}")
+
+        for e in missing:
+            print(f"\n[MISSING] {e['type']} "
+                  f"at ({e['col_min']},"
+                  f"{e['row_min']})")
+
+        for e in extra:
+            print(f"\n[EXTRA] {e['type']} "
+                  f"at ({e['col_min']},"
+                  f"{e['row_min']})")
+
+    visualize(img_t, img_p,
+              ok_pairs, issues,
+              missing, extra)
+
+    total = len(matches) + len(missing)
+    if total > 0:
+        score = len(ok_pairs) / total * 100
+        print(f"\nLayout match score: {score:.1f}%")
+
+    return issues, missing, extra
+
+# ── visualization ────────────────────────────────────
 def visualize(img_t, img_p,
               ok_pairs, issues,
               missing, extra):
@@ -251,11 +355,13 @@ def visualize(img_t, img_p,
         1, 2, figsize=(16, 12))
 
     ax1.imshow(cv2.cvtColor(img_t, cv2.COLOR_BGR2RGB))
-    ax1.set_title("Template", fontsize=14, fontweight='bold')
+    ax1.set_title("Template",
+                  fontsize=14, fontweight='bold')
     ax1.axis('off')
 
     ax2.imshow(cv2.cvtColor(img_p, cv2.COLOR_BGR2RGB))
-    ax2.set_title("Production", fontsize=14, fontweight='bold')
+    ax2.set_title("Production",
+                  fontsize=14, fontweight='bold')
     ax2.axis('off')
 
     # green — matched ok
@@ -284,17 +390,19 @@ def visualize(img_t, img_p,
                 alpha=0.15
             )
             ax.add_patch(rect)
-            ax.text(
-                e['col_min'],
-                e['row_min'] - 5,
-                ', '.join(elem_issues)[:40],
-                color='red',
-                fontsize=6,
-                bbox=dict(facecolor='black',
-                          alpha=0.6, pad=1)
-            )
+        # label only on production side
+        short = elem_issues[0][:35]
+        ax2.text(
+            p_e['col_min'],
+            p_e['row_min'] - 5,
+            short,
+            color='red',
+            fontsize=6,
+            bbox=dict(facecolor='black',
+                      alpha=0.6, pad=1)
+        )
 
-    # white — missing in template
+    # white dashed — missing
     for e in missing:
         rect = patches.Rectangle(
             (e['col_min'], e['row_min']),
@@ -316,7 +424,7 @@ def visualize(img_t, img_p,
                       alpha=0.7, pad=1)
         )
 
-    # blue — extra in production
+    # cyan — extra
     for e in extra:
         rect = patches.Rectangle(
             (e['col_min'], e['row_min']),
@@ -337,12 +445,11 @@ def visualize(img_t, img_p,
                       alpha=0.7, pad=1)
         )
 
-    # legend
     legend_elements = [
         patches.Patch(facecolor='lime',
                       label='Matched OK'),
         patches.Patch(facecolor='red',
-                      label='Issues found'),
+                      label='Visual/layout issue'),
         patches.Patch(facecolor='white',
                       label='Missing in production'),
         patches.Patch(facecolor='cyan',
@@ -366,17 +473,36 @@ def visualize(img_t, img_p,
 
 # ── run ─────────────────────────────────────────────
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--mode",
+        choices=["full", "layout"],
+        default="full",
+        help="full=all checks, layout=structure only"
+    )
+    args = parser.parse_args()
+
     os.makedirs("compare", exist_ok=True)
 
-    # check images exist
     if not os.path.exists(TEMPLATE_PATH):
-        print(f"Put your template image at: {TEMPLATE_PATH}")
+        print(f"Put template at: {TEMPLATE_PATH}")
         exit()
     if not os.path.exists(PRODUCTION_PATH):
-        print(f"Put your production image at: {PRODUCTION_PATH}")
+        print(f"Put production at: {PRODUCTION_PATH}")
         exit()
 
     print("Loading SAM model...")
     sam_model = load_sam_model("mobile_sam.pt")
 
-    compare(TEMPLATE_PATH, PRODUCTION_PATH, sam_model)
+    if args.mode == "full":
+        print("Mode: FULL comparison")
+        embedding_model = load_embedding_model()
+        compare(TEMPLATE_PATH, PRODUCTION_PATH,
+                sam_model, embedding_model)
+    else:
+        print("Mode: LAYOUT ONLY")
+        compare_layout_only(
+            TEMPLATE_PATH, PRODUCTION_PATH,
+            sam_model)
