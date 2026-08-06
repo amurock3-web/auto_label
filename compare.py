@@ -1,8 +1,6 @@
 import cv2
 import numpy as np
-import json
 import os
-from PIL import Image
 import easyocr
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
@@ -10,29 +8,29 @@ import matplotlib.patches as patches
 from sam_detector import load_sam_model, detect_elements_sam
 from embedding_comparator import (load_embedding_model,
                                    compare_visual)
+from hungarian_matcher import hungarian_match
 
 # ── config ──────────────────────────────────────────
-TEMPLATE_PATH   = "compare/template.png"
-PRODUCTION_PATH = "compare/production.png"
+TEMPLATE_PATH        = "compare/template.png"
+PRODUCTION_PATH      = "compare/production.png"
 
-SIMILARITY_THRESHOLD = 0.75  # below this = visual mismatch
-POSITION_THRESHOLD   = 0.05  # 5% of screen
-SIZE_THRESHOLD       = 0.02  # 2% area difference
+SIMILARITY_THRESHOLD = 0.75
+POSITION_THRESHOLD   = 0.05
+SIZE_THRESHOLD       = 0.02
+MAX_MATCH_COST       = 0.8
+MAX_DETECT_WIDTH     = 1920  # cap resolution for SAM
 
 # ── OCR ─────────────────────────────────────────────
 reader = easyocr.Reader(['en'], gpu=False)
 
 # ── helpers ─────────────────────────────────────────
-def compute_iou(box1, box2):
-    x1 = max(box1[0], box2[0])
-    y1 = max(box1[1], box2[1])
-    x2 = min(box1[2], box2[2])
-    y2 = min(box1[3], box2[3])
-    intersection = max(0, x2-x1) * max(0, y2-y1)
-    area1 = (box1[2]-box1[0]) * (box1[3]-box1[1])
-    area2 = (box2[2]-box2[0]) * (box2[3]-box2[1])
-    union = area1 + area2 - intersection
-    return intersection / union if union > 0 else 0
+def get_orientation(ratio):
+    if ratio > 1.3:
+        return "landscape"
+    elif ratio < 0.77:
+        return "portrait"
+    else:
+        return "square"
 
 def get_text(img, elem):
     crop = img[
@@ -46,104 +44,90 @@ def get_text(img, elem):
 
 def normalize(elements, img_w, img_h):
     for e in elements:
-        e['nx'] = (e['col_min'] + e['col_max']) / 2 / img_w
-        e['ny'] = (e['row_min'] + e['row_max']) / 2 / img_h
+        e['nx'] = (e['col_min'] + e['col_max']) \
+                  / 2 / img_w
+        e['ny'] = (e['row_min'] + e['row_max']) \
+                  / 2 / img_h
         e['nw'] = (e['col_max'] - e['col_min']) / img_w
         e['nh'] = (e['row_max'] - e['row_min']) / img_h
     return elements
 
-def match_elements(list_a, list_b, max_dist=0.1):
-    matches = []
-    unmatched_a = []
-    used_b = set()
+def resize_for_detection(img_path,
+                          max_width=MAX_DETECT_WIDTH):
+    img = cv2.imread(img_path)
+    if img is None:
+        return img_path, 1.0, 1.0
 
-    for i, a in enumerate(list_a):
-        best = None
-        best_dist = max_dist
-        best_j = None
+    h, w = img.shape[:2]
+    if w <= max_width:
+        print(f"  No resize needed: {w}x{h}")
+        return img_path, 1.0, 1.0
 
-        for j, b in enumerate(list_b):
-            if j in used_b:
-                continue
-            if a['type'] != b['type']:
-                continue
-            dist = ((a['nx']-b['nx'])**2 +
-                    (a['ny']-b['ny'])**2) ** 0.5
-            if dist < best_dist:
-                best = b
-                best_dist = dist
-                best_j = j
+    scale  = max_width / w
+    new_w  = max_width
+    new_h  = int(h * scale)
+    resized = cv2.resize(img, (new_w, new_h))
 
-        if best is not None:
-            matches.append((a, best))
-            used_b.add(best_j)
-        else:
-            unmatched_a.append(a)
+    # save resized to temp folder
+    os.makedirs("temp", exist_ok=True)
+    name     = os.path.basename(img_path)
+    ext      = os.path.splitext(name)[1]
+    stem     = os.path.splitext(name)[0]
+    out_path = os.path.join("temp",
+                            stem + "_resized" + ext)
+    cv2.imwrite(out_path, resized)
+    print(f"  Resized: {w}x{h} → {new_w}x{new_h} "
+          f"(scale={scale:.2f})")
+    return out_path, scale, scale
 
-    unmatched_b_elems = [
-        list_b[j] for j in range(len(list_b))
-        if j not in used_b
-    ]
-    return matches, unmatched_a, unmatched_b_elems
+# ── check matched pair ───────────────────────────────
+def check_pair(img_t, img_p,
+               t_elem, p_elem,
+               embedding_model=None,
+               check_visual=True):
+    elem_issues = []
 
-# ── full comparison ──────────────────────────────────
-def compare(template_path, production_path,
-            sam_model, embedding_model):
-    print("\nLoading images...")
-    img_t = cv2.imread(template_path)
-    img_p = cv2.imread(production_path)
+    ratio_t   = t_elem['nw'] / t_elem['nh'] \
+        if t_elem['nh'] > 0 else 1
+    ratio_p   = p_elem['nw'] / p_elem['nh'] \
+        if p_elem['nh'] > 0 else 1
+    orient_t  = get_orientation(ratio_t)
+    orient_p  = get_orientation(ratio_p)
 
-    if img_t is None:
-        print(f"Cannot read: {template_path}")
-        return
-    if img_p is None:
-        print(f"Cannot read: {production_path}")
-        return
+    # ── Image: size/position/orientation only ────────
+    if t_elem['type'] == 'Image':
+        dx = abs(t_elem['nx'] - p_elem['nx'])
+        dy = abs(t_elem['ny'] - p_elem['ny'])
+        if dx > POSITION_THRESHOLD or \
+           dy > POSITION_THRESHOLD:
+            elem_issues.append(
+                f"poster position shifted "
+                f"(dx={dx:.2f}, dy={dy:.2f})")
 
-    h_t, w_t = img_t.shape[:2]
-    h_p, w_p = img_p.shape[:2]
-    print(f"Template: {w_t}x{h_t}")
-    print(f"Production: {w_p}x{h_p}")
+        area_t = t_elem['nw'] * t_elem['nh']
+        area_p = p_elem['nw'] * p_elem['nh']
+        if abs(area_t - area_p) > SIZE_THRESHOLD:
+            elem_issues.append(
+                f"poster size mismatch "
+                f"(diff={abs(area_t-area_p):.3f})")
 
-    # detect elements
-    print("\nDetecting elements in template...")
-    elems_t, _, _ = detect_elements_sam(
-        template_path, sam_model)
+        if orient_t != orient_p:
+            elem_issues.append(
+                f"poster orientation mismatch "
+                f"(template={orient_t}, "
+                f"production={orient_p})")
+        elif abs(ratio_t - ratio_p) / \
+             max(ratio_t, 0.01) > 0.2:
+            elem_issues.append(
+                f"poster aspect ratio off "
+                f"(template={ratio_t:.2f}, "
+                f"production={ratio_p:.2f})")
+        return elem_issues
 
-    print("\nDetecting elements in production...")
-    elems_p, _, _ = detect_elements_sam(
-        production_path, sam_model)
+    # ── all other types: full checks ─────────────────
 
-    # normalize
-    elems_t = normalize(elems_t, w_t, h_t)
-    elems_p = normalize(elems_p, w_p, h_p)
-
-    print(f"\nTemplate elements: {len(elems_t)}")
-    print(f"Production elements: {len(elems_p)}")
-
-    # match
-    print("\nMatching elements...")
-    matches, missing, extra = match_elements(
-        elems_t, elems_p)
-
-    print(f"Matched: {len(matches)}")
-    print(f"Missing: {len(missing)}")
-    print(f"Extra: {len(extra)}")
-
-    # compare matched pairs
-    print("\nComparing elements...")
-    issues = []
-    ok_pairs = []
-
-    for t_elem, p_elem in matches:
-        elem_issues = []
-
-        # skip dynamic poster content
-        if t_elem['type'] == 'Image':
-            ok_pairs.append((t_elem, p_elem))
-            continue
-
-        # ── visual embedding check ──────────────────
+    # visual embedding
+    if check_visual and embedding_model is not None:
         similarity, is_different = compare_visual(
             img_t, img_p,
             t_elem, p_elem,
@@ -155,204 +139,112 @@ def compare(template_path, production_path,
                 f"visual mismatch "
                 f"(similarity={similarity:.2f})")
 
-        # ── position check ──────────────────────────
-        dx = abs(t_elem['nx'] - p_elem['nx'])
-        dy = abs(t_elem['ny'] - p_elem['ny'])
-        if dx > POSITION_THRESHOLD or \
-           dy > POSITION_THRESHOLD:
+    # position
+    dx = abs(t_elem['nx'] - p_elem['nx'])
+    dy = abs(t_elem['ny'] - p_elem['ny'])
+    if dx > POSITION_THRESHOLD or \
+       dy > POSITION_THRESHOLD:
+        elem_issues.append(
+            f"position shifted "
+            f"(dx={dx:.2f}, dy={dy:.2f})")
+
+    # size
+    area_t = t_elem['nw'] * t_elem['nh']
+    area_p = p_elem['nw'] * p_elem['nh']
+    if abs(area_t - area_p) > SIZE_THRESHOLD:
+        elem_issues.append(
+            f"size mismatch "
+            f"(diff={abs(area_t-area_p):.3f})")
+
+    # orientation
+    if orient_t != orient_p:
+        elem_issues.append(
+            f"orientation mismatch "
+            f"(template={orient_t}, "
+            f"production={orient_p})")
+    elif abs(ratio_t - ratio_p) / \
+         max(ratio_t, 0.01) > 0.25:
+        elem_issues.append(
+            f"aspect ratio off "
+            f"(template={ratio_t:.2f}, "
+            f"production={ratio_p:.2f})")
+
+    # text
+    if t_elem['type'] == 'Text':
+        text_t = get_text(img_t, t_elem)
+        text_p = get_text(img_p, p_elem)
+        if text_t and text_p and \
+           text_t.lower() != text_p.lower():
             elem_issues.append(
-                f"position shifted "
-                f"(dx={dx:.2f}, dy={dy:.2f})")
+                f"text mismatch "
+                f"('{text_t}' vs '{text_p}')")
 
-        # ── size check ──────────────────────────────
-        area_t = t_elem['nw'] * t_elem['nh']
-        area_p = p_elem['nw'] * p_elem['nh']
-        size_diff = abs(area_t - area_p)
-        if size_diff > SIZE_THRESHOLD:
-            elem_issues.append(
-                f"size mismatch "
-                f"(diff={size_diff:.3f})")
+    return elem_issues
 
-        # ── orientation check ───────────────────────
-        ratio_t = t_elem['nw'] / t_elem['nh'] \
-            if t_elem['nh'] > 0 else 1
-        ratio_p = p_elem['nw'] / p_elem['nh'] \
-            if p_elem['nh'] > 0 else 1
-        if ratio_t > 0 and \
-           abs(ratio_t - ratio_p) / ratio_t > 0.25:
-            elem_issues.append(
-                f"orientation off "
-                f"(template={ratio_t:.2f}, "
-                f"production={ratio_p:.2f})")
-
-        # ── text check ──────────────────────────────
-        if t_elem['type'] == 'Text':
-            text_t = get_text(img_t, t_elem)
-            text_p = get_text(img_p, p_elem)
-            if text_t and text_p and \
-               text_t.lower() != text_p.lower():
-                elem_issues.append(
-                    f"text mismatch "
-                    f"('{text_t}' vs '{text_p}')")
-
-        if elem_issues:
-            issues.append(
-                (t_elem, p_elem, elem_issues))
-        else:
-            ok_pairs.append((t_elem, p_elem))
-
-    # print report
-    print("\n" + "="*50)
-    print("COMPARISON REPORT")
-    print("="*50)
+# ── print report ─────────────────────────────────────
+def print_report(matches, issues, ok_pairs,
+                 missing, extra, mode="full"):
+    print("\n" + "="*55)
+    print(f"COMPARISON REPORT ({mode.upper()} MODE)")
+    print("="*55)
     print(f"Total matched:   {len(matches)}")
     print(f"Issues found:    {len(issues)}")
+    print(f"Clean matches:   {len(ok_pairs)}")
     print(f"Missing:         {len(missing)}")
     print(f"Extra:           {len(extra)}")
-    print("-"*50)
+    print("-"*55)
 
     if not issues and not missing and not extra:
         print("\n✅ Screens match perfectly")
     else:
         for t_e, p_e, elem_issues in issues:
+            ratio_t = t_e['nw'] / t_e['nh'] \
+                if t_e['nh'] > 0 else 1
+            ratio_p = p_e['nw'] / p_e['nh'] \
+                if p_e['nh'] > 0 else 1
             print(f"\n[{t_e['type']}] "
-                  f"at ({t_e['col_min']},"
-                  f"{t_e['row_min']}):")
+                  f"template ({t_e['col_min']},"
+                  f"{t_e['row_min']}) "
+                  f"orient="
+                  f"{get_orientation(ratio_t)}"
+                  f"({ratio_t:.2f})")
+            print(f"  → production ({p_e['col_min']},"
+                  f"{p_e['row_min']}) "
+                  f"orient="
+                  f"{get_orientation(ratio_p)}"
+                  f"({ratio_p:.2f})")
             for issue in elem_issues:
-                print(f"  ⚠ {issue}")
+                print(f"  ⚠  {issue}")
 
         for e in missing:
+            ratio = e['nw'] / e['nh'] \
+                if e['nh'] > 0 else 1
             print(f"\n[MISSING] {e['type']} "
                   f"at ({e['col_min']},"
-                  f"{e['row_min']})")
+                  f"{e['row_min']}) "
+                  f"orient={get_orientation(ratio)}")
 
         for e in extra:
+            ratio = e['nw'] / e['nh'] \
+                if e['nh'] > 0 else 1
             print(f"\n[EXTRA] {e['type']} "
                   f"at ({e['col_min']},"
-                  f"{e['row_min']})")
-
-    # visualize
-    print("\nGenerating visual report...")
-    visualize(img_t, img_p,
-              ok_pairs, issues,
-              missing, extra)
-
-    return issues, missing, extra
-
-# ── layout only comparison ───────────────────────────
-def compare_layout_only(template_path, production_path,
-                        sam_model):
-    print("\n=== LAYOUT-ONLY COMPARISON ===")
-
-    img_t = cv2.imread(template_path)
-    img_p = cv2.imread(production_path)
-
-    if img_t is None or img_p is None:
-        print("Cannot read images")
-        return
-
-    h_t, w_t = img_t.shape[:2]
-    h_p, w_p = img_p.shape[:2]
-
-    print("Detecting elements in template...")
-    elems_t, _, _ = detect_elements_sam(
-        template_path, sam_model)
-
-    print("Detecting elements in production...")
-    elems_p, _, _ = detect_elements_sam(
-        production_path, sam_model)
-
-    elems_t = normalize(elems_t, w_t, h_t)
-    elems_p = normalize(elems_p, w_p, h_p)
-
-    matches, missing, extra = match_elements(
-        elems_t, elems_p)
-
-    issues = []
-    ok_pairs = []
-
-    for t_elem, p_elem in matches:
-        elem_issues = []
-
-        dx = abs(t_elem['nx'] - p_elem['nx'])
-        dy = abs(t_elem['ny'] - p_elem['ny'])
-        if dx > POSITION_THRESHOLD or \
-           dy > POSITION_THRESHOLD:
-            elem_issues.append(
-                f"position shifted "
-                f"(dx={dx:.2f}, dy={dy:.2f})")
-
-        area_t = t_elem['nw'] * t_elem['nh']
-        area_p = p_elem['nw'] * p_elem['nh']
-        size_diff = abs(area_t - area_p)
-        if size_diff > SIZE_THRESHOLD:
-            elem_issues.append(
-                f"size mismatch "
-                f"(diff={size_diff:.3f})")
-
-        ratio_t = t_elem['nw'] / t_elem['nh'] \
-            if t_elem['nh'] > 0 else 1
-        ratio_p = p_elem['nw'] / p_elem['nh'] \
-            if p_elem['nh'] > 0 else 1
-        if ratio_t > 0 and \
-           abs(ratio_t - ratio_p) / ratio_t > 0.25:
-            elem_issues.append(
-                f"orientation off "
-                f"(template={ratio_t:.2f}, "
-                f"production={ratio_p:.2f})")
-
-        if elem_issues:
-            issues.append(
-                (t_elem, p_elem, elem_issues))
-        else:
-            ok_pairs.append((t_elem, p_elem))
-
-    print("="*50)
-    print("LAYOUT REPORT")
-    print("="*50)
-    print(f"Matched:  {len(matches)}")
-    print(f"Issues:   {len(issues)}")
-    print(f"Missing:  {len(missing)}")
-    print(f"Extra:    {len(extra)}")
-    print("-"*50)
-
-    if not issues and not missing and not extra:
-        print("\n✅ Layout matches perfectly")
-    else:
-        for t_e, p_e, elem_issues in issues:
-            print(f"\n[{t_e['type']}] "
-                  f"at ({t_e['col_min']},"
-                  f"{t_e['row_min']}):")
-            for issue in elem_issues:
-                print(f"  ⚠ {issue}")
-
-        for e in missing:
-            print(f"\n[MISSING] {e['type']} "
-                  f"at ({e['col_min']},"
-                  f"{e['row_min']})")
-
-        for e in extra:
-            print(f"\n[EXTRA] {e['type']} "
-                  f"at ({e['col_min']},"
-                  f"{e['row_min']})")
-
-    visualize(img_t, img_p,
-              ok_pairs, issues,
-              missing, extra)
+                  f"{e['row_min']}) "
+                  f"orient={get_orientation(ratio)}")
 
     total = len(matches) + len(missing)
     if total > 0:
         score = len(ok_pairs) / total * 100
         print(f"\nLayout match score: {score:.1f}%")
-
-    return issues, missing, extra
+    print("="*55)
 
 # ── visualization ────────────────────────────────────
 def visualize(img_t, img_p,
               ok_pairs, issues,
-              missing, extra):
+              missing, extra,
+              output_path="comparison_output.png"):
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(16, 12))
+        1, 2, figsize=(20, 12))
 
     ax1.imshow(cv2.cvtColor(img_t, cv2.COLOR_BGR2RGB))
     ax1.set_title("Template",
@@ -390,12 +282,13 @@ def visualize(img_t, img_p,
                 alpha=0.15
             )
             ax.add_patch(rect)
-        # label only on production side
-        short = elem_issues[0][:35]
+
+        label = ' | '.join(
+            [i[:25] for i in elem_issues])[:60]
         ax2.text(
             p_e['col_min'],
-            p_e['row_min'] - 5,
-            short,
+            max(p_e['row_min'] - 5, 10),
+            label,
             color='red',
             fontsize=6,
             bbox=dict(facecolor='black',
@@ -416,10 +309,10 @@ def visualize(img_t, img_p,
         ax1.add_patch(rect)
         ax1.text(
             e['col_min'],
-            e['row_min'] - 5,
-            'MISSING',
+            max(e['row_min'] - 5, 10),
+            f"MISSING ({e['type']})",
             color='white',
-            fontsize=7,
+            fontsize=6,
             bbox=dict(facecolor='black',
                       alpha=0.7, pad=1)
         )
@@ -437,10 +330,10 @@ def visualize(img_t, img_p,
         ax2.add_patch(rect)
         ax2.text(
             e['col_min'],
-            e['row_min'] - 5,
-            'EXTRA',
+            max(e['row_min'] - 5, 10),
+            f"EXTRA ({e['type']})",
             color='cyan',
-            fontsize=7,
+            fontsize=6,
             bbox=dict(facecolor='black',
                       alpha=0.7, pad=1)
         )
@@ -458,18 +351,212 @@ def visualize(img_t, img_p,
     fig.legend(handles=legend_elements,
                loc='lower center',
                ncol=4,
-               fontsize=10,
+               fontsize=11,
                framealpha=0.8)
 
     plt.suptitle('UI Comparison Report',
                  fontsize=16,
                  fontweight='bold')
     plt.tight_layout()
-    plt.savefig('comparison_output.png',
+    plt.savefig(output_path,
                 dpi=150,
                 bbox_inches='tight')
     plt.show()
-    print("Saved: comparison_output.png")
+    print(f"Saved: {output_path}")
+
+# ── full comparison ──────────────────────────────────
+def compare(template_path, production_path,
+            sam_model, embedding_model):
+    print("\nLoading images...")
+    img_t = cv2.imread(template_path)
+    img_p = cv2.imread(production_path)
+
+    if img_t is None:
+        print(f"Cannot read: {template_path}")
+        return
+    if img_p is None:
+        print(f"Cannot read: {production_path}")
+        return
+
+    h_t, w_t = img_t.shape[:2]
+    h_p, w_p = img_p.shape[:2]
+    print(f"Template:   {w_t}x{h_t}")
+    print(f"Production: {w_p}x{h_p}")
+
+    # resize for SAM detection
+    print("\nPreparing template for detection...")
+    t_det_path, _, _ = resize_for_detection(
+        template_path)
+
+    print("Preparing production for detection...")
+    p_det_path, _, _ = resize_for_detection(
+        production_path)
+
+    # load resized images for detection
+    img_t_det = cv2.imread(t_det_path)
+    img_p_det = cv2.imread(p_det_path)
+    h_td, w_td = img_t_det.shape[:2]
+    h_pd, w_pd = img_p_det.shape[:2]
+
+    # detect on resized images
+    print("\nDetecting elements in template...")
+    elems_t, _, _ = detect_elements_sam(
+        t_det_path, sam_model)
+
+    print("\nDetecting elements in production...")
+    elems_p, _, _ = detect_elements_sam(
+        p_det_path, sam_model)
+
+    # normalize using resized dimensions
+    elems_t = normalize(elems_t, w_td, h_td)
+    elems_p = normalize(elems_p, w_pd, h_pd)
+
+    # scale element coords back to original
+    # for cropping during visual comparison
+    def scale_to_original(elements, orig_w, orig_h,
+                          det_w, det_h):
+        sx = orig_w / det_w
+        sy = orig_h / det_h
+        for e in elements:
+            e['col_min_orig'] = int(e['col_min'] * sx)
+            e['col_max_orig'] = int(e['col_max'] * sx)
+            e['row_min_orig'] = int(e['row_min'] * sy)
+            e['row_max_orig'] = int(e['row_max'] * sy)
+        return elements
+
+    elems_t = scale_to_original(
+        elems_t, w_t, h_t, w_td, h_td)
+    elems_p = scale_to_original(
+        elems_p, w_p, h_p, w_pd, h_pd)
+
+    print(f"\nTemplate elements:   {len(elems_t)}")
+    print(f"Production elements: {len(elems_p)}")
+
+    # Hungarian matching
+    print("\nMatching with Hungarian algorithm...")
+    matches, missing, extra = hungarian_match(
+        elems_t, elems_p,
+        max_cost=MAX_MATCH_COST)
+
+    # compare pairs using original images
+    print("\nComparing matched elements...")
+    issues   = []
+    ok_pairs = []
+
+    # create element copies with orig coords
+    # for visual comparison cropping
+    def to_orig(e):
+        ec = dict(e)
+        ec['col_min'] = e.get('col_min_orig',
+                               e['col_min'])
+        ec['col_max'] = e.get('col_max_orig',
+                               e['col_max'])
+        ec['row_min'] = e.get('row_min_orig',
+                               e['row_min'])
+        ec['row_max'] = e.get('row_max_orig',
+                               e['row_max'])
+        return ec
+
+    for t_elem, p_elem in matches:
+        elem_issues = check_pair(
+            img_t, img_p,
+            to_orig(t_elem), to_orig(p_elem),
+            embedding_model,
+            check_visual=True
+        )
+        if elem_issues:
+            issues.append(
+                (t_elem, p_elem, elem_issues))
+        else:
+            ok_pairs.append((t_elem, p_elem))
+
+    print_report(matches, issues, ok_pairs,
+                 missing, extra, mode="full")
+
+    # visualize on resized images for clean output
+    print("\nGenerating visual report...")
+    visualize(img_t_det, img_p_det,
+              ok_pairs, issues,
+              missing, extra,
+              output_path="comparison_output.png")
+
+    return issues, missing, extra
+
+# ── layout only ──────────────────────────────────────
+def compare_layout_only(template_path, production_path,
+                        sam_model):
+    print("\n=== LAYOUT-ONLY COMPARISON ===")
+    print("Checking: position, size, orientation only")
+    print("Ignoring: visual content\n")
+
+    img_t = cv2.imread(template_path)
+    img_p = cv2.imread(production_path)
+
+    if img_t is None or img_p is None:
+        print("Cannot read images")
+        return
+
+    h_t, w_t = img_t.shape[:2]
+    h_p, w_p = img_p.shape[:2]
+    print(f"Template:   {w_t}x{h_t}")
+    print(f"Production: {w_p}x{h_p}")
+
+    # resize for SAM
+    print("\nPreparing template for detection...")
+    t_det_path, _, _ = resize_for_detection(
+        template_path)
+
+    print("Preparing production for detection...")
+    p_det_path, _, _ = resize_for_detection(
+        production_path)
+
+    img_t_det = cv2.imread(t_det_path)
+    img_p_det = cv2.imread(p_det_path)
+    h_td, w_td = img_t_det.shape[:2]
+    h_pd, w_pd = img_p_det.shape[:2]
+
+    print("\nDetecting elements in template...")
+    elems_t, _, _ = detect_elements_sam(
+        t_det_path, sam_model)
+
+    print("\nDetecting elements in production...")
+    elems_p, _, _ = detect_elements_sam(
+        p_det_path, sam_model)
+
+    elems_t = normalize(elems_t, w_td, h_td)
+    elems_p = normalize(elems_p, w_pd, h_pd)
+
+    print("\nMatching with Hungarian algorithm...")
+    matches, missing, extra = hungarian_match(
+        elems_t, elems_p,
+        max_cost=MAX_MATCH_COST)
+
+    issues   = []
+    ok_pairs = []
+
+    for t_elem, p_elem in matches:
+        elem_issues = check_pair(
+            img_t_det, img_p_det,
+            t_elem, p_elem,
+            embedding_model=None,
+            check_visual=False
+        )
+        if elem_issues:
+            issues.append(
+                (t_elem, p_elem, elem_issues))
+        else:
+            ok_pairs.append((t_elem, p_elem))
+
+    print_report(matches, issues, ok_pairs,
+                 missing, extra, mode="layout")
+
+    print("\nGenerating visual report...")
+    visualize(img_t_det, img_p_det,
+              ok_pairs, issues,
+              missing, extra,
+              output_path="layout_output.png")
+
+    return issues, missing, extra
 
 # ── run ─────────────────────────────────────────────
 if __name__ == "__main__":
